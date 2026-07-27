@@ -1,0 +1,8 @@
+dist
+node_modules
+package-lock.json
+
+# Hand-maintained docs and local agent settings — Prettier's table
+# realignment creates large, meaningless diffs in reviewed files.
+CLAUDE.md
+.claude
