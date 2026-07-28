@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchFeaturedProducts, toProductSummary, unwrapList } from './products.js'
+import {
+  fetchCategories,
+  fetchFeaturedProducts,
+  fetchProducts,
+  toProductSummary,
+  unwrapList,
+} from './products.js'
 
 /** Minimal stand-in for a raw DummyJSON product. */
 function rawProduct(overrides = {}) {
@@ -133,5 +139,86 @@ describe('fetchFeaturedProducts', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Failed to fetch')))
 
     await expect(fetchFeaturedProducts()).rejects.toThrow('Failed to fetch')
+  })
+})
+
+describe('fetchCategories', () => {
+  it('returns the slug array', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(['beauty', 'home-decoration']))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(fetchCategories()).resolves.toEqual(['beauty', 'home-decoration'])
+    expect(fetchMock.mock.calls[0][0]).toContain('/products/category-list')
+  })
+
+  it('throws when the payload is not an array', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ categories: [] })))
+
+    await expect(fetchCategories()).rejects.toThrow(TypeError)
+  })
+})
+
+describe('fetchProducts', () => {
+  it('requests the unfiltered list when no slug is given', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(jsonResponse({ products: [rawProduct()], total: 194, skip: 0, limit: 30 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await fetchProducts()
+
+    const [url] = fetchMock.mock.calls[0]
+    expect(url).toContain('/products?')
+    expect(url).not.toContain('/category/')
+    expect(result.total).toBe(194)
+    expect(result.products[0].brand).toBe('Essence')
+  })
+
+  it('requests the category endpoint when a slug is given', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(jsonResponse({ products: [], total: 0, skip: 0, limit: 30 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await fetchProducts({ slug: 'smartphones' })
+
+    expect(fetchMock.mock.calls[0][0]).toContain('/products/category/smartphones')
+  })
+
+  it('encodes a slug so it cannot break out of the path', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(jsonResponse({ products: [], total: 0, skip: 0, limit: 30 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await fetchProducts({ slug: 'not/a real' })
+
+    expect(fetchMock.mock.calls[0][0]).toContain('not%2Fa%20real')
+  })
+
+  it('treats an unknown category as an empty result, not an error', async () => {
+    // DummyJSON answers an unknown category with 200 + an empty array.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(jsonResponse({ products: [], total: 0, skip: 0, limit: 0 }))
+    )
+
+    const result = await fetchProducts({ slug: 'nonsense' })
+
+    expect(result.products).toEqual([])
+    expect(result.total).toBe(0)
+  })
+
+  it('passes pagination through', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(jsonResponse({ products: [], total: 0, skip: 60, limit: 12 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await fetchProducts({ limit: 12, skip: 60 })
+
+    const [url] = fetchMock.mock.calls[0]
+    expect(url).toContain('limit=12')
+    expect(url).toContain('skip=60')
   })
 })

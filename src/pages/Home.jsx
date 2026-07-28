@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { ProductCard } from '../components/ProductCard.jsx'
+import { ProductGrid } from '../components/ProductGrid.jsx'
 import { useProductStore } from '../stores/useProductStore.js'
 
 export function Home() {
@@ -36,15 +36,7 @@ export function Home() {
         <p className="padding-lg">No featured products are available right now.</p>
       )}
 
-      {status === 'success' && featured.length > 0 && (
-        <div className="units-row equal-height gap fade-in">
-          {featured.map((product) => (
-            <div key={product.id} className="unit-25 tablet-unit-50 phone-unit-100">
-              <ProductCard product={product} />
-            </div>
-          ))}
-        </div>
-      )}
+      {status === 'success' && featured.length > 0 && <ProductGrid products={featured} />}
     </section>
   )
 }

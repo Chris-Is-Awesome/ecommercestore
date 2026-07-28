@@ -1,0 +1,24 @@
+/*
+ * 24 categories plus "All" must wrap. Ply has gap utilities but no flex-wrap
+ * class, so the wrapping row lives here.
+ */
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/*
+ * Wrapped across a phone, 25 chips stack ~520px tall and push every product
+ * below the fold. Cap the height and let the chip row scroll instead; focused
+ * chips are still scrolled into view by the browser, so keyboard access is
+ * unaffected.
+ */
+@media (max-width: 480px) {
+  .filter {
+    max-height: 7.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}

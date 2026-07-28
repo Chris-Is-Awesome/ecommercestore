@@ -1,5 +1,30 @@
 import { describe, expect, it } from 'vitest'
-import { discountedPrice, formatPrice } from './format.js'
+import { discountedPrice, formatPrice, humanizeSlug } from './format.js'
+
+describe('humanizeSlug', () => {
+  it('title-cases a single word', () => {
+    expect(humanizeSlug('beauty')).toBe('Beauty')
+  })
+
+  it('splits hyphenated slugs into words', () => {
+    expect(humanizeSlug('home-decoration')).toBe('Home Decoration')
+    expect(humanizeSlug('womens-jewellery')).toBe('Womens Jewellery')
+    expect(humanizeSlug('mobile-accessories')).toBe('Mobile Accessories')
+  })
+
+  it('ignores empty segments from stray hyphens', () => {
+    expect(humanizeSlug('mens--shirts')).toBe('Mens Shirts')
+    expect(humanizeSlug('-tops-')).toBe('Tops')
+  })
+
+  it('returns an empty string for an empty slug', () => {
+    expect(humanizeSlug('')).toBe('')
+  })
+
+  it('rejects a non-string', () => {
+    expect(() => humanizeSlug(null)).toThrow(TypeError)
+  })
+})
 
 describe('formatPrice', () => {
   it('formats a number as USD', () => {

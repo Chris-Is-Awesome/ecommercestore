@@ -15,8 +15,7 @@ export function Layout() {
           <NavLink to="/" className="btn btn-primary">
             Home
           </NavLink>
-          {/* Hardcoded slug until phase 3 loads the real category list. */}
-          <NavLink to="/category/smartphones" className="btn btn-secondary">
+          <NavLink to="/category" className="btn btn-secondary">
             Browse
           </NavLink>
           <NavLink to="/cart" className="btn btn-outline">
