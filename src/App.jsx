@@ -11,6 +11,8 @@ export function App() {
     <Routes>
       <Route path="/" element={<Layout />}>
         <Route index element={<Home />} />
+        {/* No slug means "all products"; the filter chips narrow it. */}
+        <Route path="category" element={<Category />} />
         <Route path="category/:slug" element={<Category />} />
         <Route path="products/:id" element={<ProductDetail />} />
         <Route path="cart" element={<Cart />} />

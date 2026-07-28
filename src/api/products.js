@@ -96,3 +96,39 @@ export async function fetchFeaturedProducts({ limit = 8, signal } = {}) {
   const payload = await getJson(`/products?sortBy=rating&order=desc&limit=${limit}`, { signal })
   return unwrapList(payload).products
 }
+
+/**
+ * All category slugs, e.g. `["beauty", "home-decoration", ...]`.
+ *
+ * This endpoint returns bare slugs rather than display names, so callers pair
+ * it with `humanizeSlug` from src/lib/format.js.
+ *
+ * @param {{signal?: AbortSignal}} [options]
+ * @returns {Promise<string[]>}
+ */
+export async function fetchCategories({ signal } = {}) {
+  const payload = await getJson('/products/category-list', { signal })
+
+  if (!Array.isArray(payload)) {
+    throw new TypeError('Malformed DummyJSON response: expected an array of category slugs')
+  }
+
+  return payload
+}
+
+/**
+ * A page of products, optionally narrowed to one category.
+ *
+ * An unknown slug is not an error here: DummyJSON replies 200 with an empty
+ * array, which surfaces to the UI as an empty result rather than a failure.
+ *
+ * @param {{slug?: string|null, limit?: number, skip?: number, signal?: AbortSignal}} [options]
+ * @returns {Promise<{products: object[], total: number, skip: number, limit: number}>}
+ */
+export async function fetchProducts({ slug = null, limit = 30, skip = 0, signal } = {}) {
+  const path = slug
+    ? `/products/category/${encodeURIComponent(slug)}?limit=${limit}&skip=${skip}`
+    : `/products?limit=${limit}&skip=${skip}`
+
+  return unwrapList(await getJson(path, { signal }))
+}
